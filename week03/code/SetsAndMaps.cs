@@ -22,7 +22,25 @@ public static class SetsAndMaps
     public static string[] FindPairs(string[] words)
     {
         // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        var visited = new HashSet<string>();
+        var pairs = new List<string>();
+        foreach (var word in words)
+        {
+            if (word.Length == 2 && word[0] == word[1])
+            {
+                continue; // Skip words with the same letters
+            }
+            
+            // Generate the reversed version of the word and check if it exists in the set
+            var reverse = $"{word[1]}{word[0]}";
+            if (visited.Contains(reverse))
+            {
+                pairs.Add($"{reverse} & {word}");
+            }
+            // Add the current word to the visited set
+            visited.Add(word);
+        }
+        return pairs.ToArray();
     }
 
     /// <summary>
@@ -43,6 +61,23 @@ public static class SetsAndMaps
         {
             var fields = line.Split(",");
             // TODO Problem 2 - ADD YOUR CODE HERE
+
+            // Ensure the line has at least 4 fields to avoid index out of range errors
+            if (fields.Length >= 4)
+            {
+                var degree = fields[3].Trim(); // Get the degree from the 4th column and trim whitespace
+                if (!string.IsNullOrEmpty(degree)) // Only process non-empty degrees
+                {
+                    if (degrees.ContainsKey(degree))
+                    {
+                        degrees[degree]++; // Increment count if degree already exists
+                    }
+                    else
+                    {
+                        degrees[degree] = 1; // Initialize count for new degree
+                    }
+                }
+            }
         }
 
         return degrees;
@@ -67,8 +102,53 @@ public static class SetsAndMaps
     public static bool IsAnagram(string word1, string word2)
     {
         // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        var counts = new Dictionary<char, int>();
+
+        // Process the first word: count each character (ignoring spaces and case)
+        foreach (var c in word1)
+        {
+            if (c == ' ') continue;
+
+            var lowerChar = char.ToLower(c);
+            if (counts.ContainsKey(lowerChar))
+            {
+                counts[lowerChar]++;
+            }
+            else
+            {
+                counts[lowerChar] = 1;
+            }
+        }
+
+        // Process the second word: decrement counts for each character
+        foreach (var c in word2)
+        {
+            if (c == ' ') continue;
+
+            var lowerChar = char.ToLower(c);
+
+            // If the character isn't in the dictionary or its count is already 0, 
+            // then it's not a valid anagram.
+            if (!counts.ContainsKey(lowerChar) || counts[lowerChar] == 0)
+            {
+                return false;
+            }
+
+            counts[lowerChar]--;
+        }
+
+        // Ensure all counts were fully used (handles cases where word1 is longer than word2)
+        foreach (var pair in counts)
+        {
+            if (pair.Value != 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
+
 
     /// <summary>
     /// This function will read JSON (Javascript Object Notation) data from the 
@@ -101,6 +181,20 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+
+        if (featureCollection?.Features == null)
+        {
+            return [];
+        }
+
+        var summaries = new List<string>();
+        foreach (var feature in featureCollection.Features)
+        {
+            var place = feature.Properties?.Place;
+            var mag = feature.Properties?.Mag;
+            summaries.Add($"{place} - Mag {mag}");
+        }
+
+        return summaries.ToArray();
     }
 }

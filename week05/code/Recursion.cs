@@ -16,7 +16,11 @@ public static class Recursion
     {
         // TODO Start Problem 1
         // Base case: if n is less than or equal to 0, return 0
-        return 0;
+        if (n <= 0)
+        {
+            return 0;
+        }
+        return (n * n) + SumSquaresRecursive(n - 1);
     }
 
     /// <summary>
@@ -187,7 +191,7 @@ public static class Recursion
 
         // Add current position to the path
         currPath.Add((x, y));
-        
+
         // Direction vectors for moving right, down, left, up
         int[] dx = { 0, 1, 0, -1 };
         int[] dy = { 1, 0, -1, 0 };

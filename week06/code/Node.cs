@@ -12,6 +12,12 @@ public class Node
     public void Insert(int value)
     {
         // TODO Start Problem 1
+        if (value == Data)
+        {
+            // Value already exists in the tree, do not insert duplicates
+            return;
+        }
+        else
 
         if (value < Data)
         {
@@ -34,12 +40,28 @@ public class Node
     public bool Contains(int value)
     {
         // TODO Start Problem 2
-        return false;
+        if (value == Data)
+        {
+            return true;
+        }
+        else if (value < Data)
+        {
+            // Search in the left subtree
+            return Left?.Contains(value) ?? false;
+        }
+        else
+        {
+            // Search in the right subtree
+            return Right?.Contains(value) ?? false;
+        }
     }
 
     public int GetHeight()
     {
         // TODO Start Problem 4
-        return 0; // Replace this line with the correct return statement(s)
+        int leftHeight = Left?.GetHeight() ?? 0;
+        int rightHeight = Right?.GetHeight() ?? 0;
+        int maxHeight = Math.Max(leftHeight, rightHeight);
+        return maxHeight + 1;
     }
 }
